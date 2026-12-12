@@ -113,6 +113,10 @@ internal fun glassOpticsFor(material: GlassMaterial, dark: Boolean): GlassOptics
     )
 }
 
+/** The ink that reads on top of the glass for the given side of the material. */
+internal fun glassInk(dark: Boolean): Color =
+    if (dark) Color.White else Color(0xFF11161B)
+
 /**
  * The shared springs of the kit. They mirror the feel of the web engine:
  * a quick, slightly under-damped press; a smooth lens travel; a soft settle.
@@ -268,8 +272,8 @@ fun GlassPanel(
                         elevation = value.shadowElevation,
                         shape = shape,
                         clip = false,
-                        ambientColor = Color.Black.copy(alpha = 0.45f),
-                        spotColor = Color.Black.copy(alpha = 0.45f),
+                        ambientColor = Color.Black.copy(alpha = if (dark) 0.45f else 0.16f),
+                        spotColor = Color.Black.copy(alpha = if (dark) 0.45f else 0.16f),
                     )
                 } else {
                     Modifier
@@ -349,12 +353,16 @@ fun GlassPanel(
                 }
 
                 // Rim light: a hairline that catches the light, bright at the top.
+                // In a light room the rim reads as a soft dark edge instead; a white
+                // hairline would disappear against the page.
+                val rim = if (dark) Color.White else Color(0xFF11161B)
+                val rimAlpha = value.borderAlpha * if (dark) 1f else 0.32f
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = value.borderAlpha),
-                            Color.White.copy(alpha = value.borderAlpha * 0.28f),
-                            Color.White.copy(alpha = value.borderAlpha * 0.14f),
+                            rim.copy(alpha = rimAlpha),
+                            rim.copy(alpha = rimAlpha * 0.28f),
+                            rim.copy(alpha = rimAlpha * 0.14f),
                         ),
                         startY = 0f,
                         endY = h,
@@ -398,7 +406,12 @@ fun GlassPanel(
                 drawContent()
             },
     ) {
-        Box(Modifier.padding(contentPadding), content = content)
+        // A surface nested in this panel sits on the glass, not on the page
+        // behind it. Drop the outer backdrop for the content so inner glass
+        // falls back to its tint instead of re-refracting the wrong layer.
+        CompositionLocalProvider(LocalGlassBackdrop provides null) {
+            Box(Modifier.padding(contentPadding), content = content)
+        }
     }
 }
 

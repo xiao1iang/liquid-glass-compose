@@ -1,5 +1,6 @@
 package dev.liquidglass.compose
 
+import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -32,6 +33,14 @@ class GlassOpticsTest {
         assertEquals(12f, light.blurRadius.value, 1e-4f)
         assertEquals(0.52f, dark.tintAlpha, 1e-4f)
         assertEquals(0.78f, light.tintAlpha, 1e-4f)
+    }
+
+    @Test
+    fun lightTintedMaterial_isWhiteGlassWithDarkerInk() {
+        val light = glassOpticsFor(GlassMaterial.Tinted, dark = false)
+        assertEquals(Color.White, light.tint)
+        assertEquals(Color(0xFF11161B), glassInk(dark = false))
+        assertEquals(Color.White, glassInk(dark = true))
     }
 
     @Test

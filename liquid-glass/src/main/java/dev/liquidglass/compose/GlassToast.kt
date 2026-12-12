@@ -98,6 +98,7 @@ fun GlassToaster(
 
 @Composable
 private fun ToastItem(state: GlassToastState, toast: GlassToastData) {
+    val dark = glassIsDark()
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(toast.id) {
         visible = true
@@ -122,8 +123,8 @@ private fun ToastItem(state: GlassToastState, toast: GlassToastData) {
             modifier = Modifier.widthIn(max = 460.dp),
             cornerRadius = 20.dp,
             material = GlassMaterial.Tinted,
-            optics = glassOpticsFor(GlassMaterial.Tinted, true).copy(
-                tintAlpha = 0.86f,
+            optics = glassOpticsFor(GlassMaterial.Tinted, dark).copy(
+                tintAlpha = if (dark) 0.86f else 0.92f,
                 blurRadius = 14.dp,
                 shadowElevation = 12.dp,
             ),
@@ -140,7 +141,7 @@ private fun ToastItem(state: GlassToastState, toast: GlassToastData) {
                 )
                 Text(
                     text = toast.message,
-                    color = Color.White,
+                    color = glassInk(dark),
                     fontSize = 14.sp,
                     lineHeight = 19.sp,
                 )

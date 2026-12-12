@@ -41,6 +41,7 @@ fun GlassSwitch(
     enabled: Boolean = true,
 ) {
     val density = LocalDensity.current
+    val dark = glassIsDark()
     val trackWidth = 52.dp
     val trackHeight = 32.dp
     val knobSize = 26.dp
@@ -104,8 +105,8 @@ fun GlassSwitch(
             modifier = Modifier.fillMaxSize(),
             cornerRadius = 999.dp,
             optics = GlassOptics(
-                tint = if (checked) Color(0xFF38C6B4) else Color.White,
-                tintAlpha = if (checked) 0.48f else 0.07f,
+                tint = if (checked) Color(0xFF38C6B4) else if (dark) Color.White else Color(0xFF10161B),
+                tintAlpha = if (checked) 0.48f else if (dark) 0.07f else 0.09f,
                 blurRadius = if (checked) 2.dp else 0.dp,
                 refraction = 10.dp,
                 dispersion = 0.2f,
@@ -113,7 +114,7 @@ fun GlassSwitch(
                 light = 0.9f,
                 bevel = 12.dp,
                 shadowElevation = 4.dp,
-                borderAlpha = 0.6f,
+                borderAlpha = if (dark) 0.6f else 0.4f,
             ),
             contentPadding = PaddingValues(0.dp),
         ) {
@@ -134,7 +135,7 @@ fun GlassSwitch(
                         cornerRadius = 999.dp,
                         optics = GlassOptics(
                             tint = Color.White,
-                            tintAlpha = 0.82f,
+                            tintAlpha = if (dark) 0.82f else 0.95f,
                             blurRadius = 1.dp,
                             refraction = 6.dp,
                             dispersion = 0.05f,
@@ -142,7 +143,7 @@ fun GlassSwitch(
                             light = 1f,
                             bevel = 9.dp,
                             shadowElevation = 5.dp,
-                            borderAlpha = 0.7f,
+                            borderAlpha = if (dark) 0.7f else 0.45f,
                         ),
                     ) {}
                 }

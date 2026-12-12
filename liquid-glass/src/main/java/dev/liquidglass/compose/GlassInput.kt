@@ -55,7 +55,7 @@ fun GlassInput(
 ) {
     var focused by remember { mutableStateOf(false) }
     val dark = glassIsDark()
-    val ink = if (dark) Color.White else Color(0xFF11161C)
+    val ink = glassInk(dark)
     val scale by animateFloatAsState(
         targetValue = if (focused) 1.012f else 1f,
         animationSpec = GlassSprings.press,
@@ -92,8 +92,8 @@ fun GlassInput(
                 modifier = Modifier.fillMaxWidth(),
                 cornerRadius = 999.dp,
                 optics = GlassOptics(
-                    tint = Color.White,
-                    tintAlpha = 0.06f,
+                    tint = if (dark) Color.White else Color(0xFF10161B),
+                    tintAlpha = if (dark) 0.06f else 0.045f,
                     blurRadius = 4.dp,
                     refraction = 14.dp,
                     dispersion = 0.25f,
@@ -101,7 +101,7 @@ fun GlassInput(
                     light = 0.9f,
                     bevel = 14.dp,
                     shadowElevation = 6.dp,
-                    borderAlpha = 0.62f,
+                    borderAlpha = if (dark) 0.62f else 0.42f,
                 ),
                 glow = glow,
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 13.dp),

@@ -55,6 +55,8 @@ fun GlassActionButton(
     var state by remember { mutableStateOf(ActionState.Idle) }
     val scope = rememberCoroutineScope()
     val success = state == ActionState.Success
+    val dark = glassIsDark()
+    val ink = glassInk(dark)
 
     GlassButton(
         onClick = {
@@ -95,7 +97,7 @@ fun GlassActionButton(
         } else {
             null
         },
-        contentColor = if (success) Color(0xFF042A26) else Color.White,
+        contentColor = if (success) Color(0xFF042A26) else ink,
     ) {
         Crossfade(
             targetState = state, animationSpec = tween(160), label = "action-label"
@@ -103,10 +105,10 @@ fun GlassActionButton(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 when (current) {
                     ActionState.Working -> {
-                        Spinner(color = Color.White)
+                        Spinner(color = ink)
                         Text(
                             text = text,
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = ink.copy(alpha = 0.7f),
                             fontSize = size.fontSize,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(start = 8.dp),
@@ -126,7 +128,7 @@ fun GlassActionButton(
 
                     ActionState.Idle -> Text(
                         text = text,
-                        color = Color.White,
+                        color = ink,
                         fontSize = size.fontSize,
                         fontWeight = FontWeight.SemiBold,
                     )

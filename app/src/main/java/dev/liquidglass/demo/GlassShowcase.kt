@@ -62,12 +62,61 @@ import dev.liquidglass.compose.GlassToaster
 import dev.liquidglass.compose.rememberGlassToastState
 
 private val Night = Color(0xFF05080E)
+private val Paper = Color(0xFFF3F6F5)
 private val Sea = Color(0xFF63E6D4)
+private val SeaDeep = Color(0xFF0B7D71)
 private val Violet = Color(0xFF9B8CFF)
-private val TextMuted = Color(0xFF9AA8B4)
+private val VioletDeep = Color(0xFF5A4BC4)
+private val Ink = Color(0xFF11161B)
+private val DarkMuted = Color(0xFF9AA8B4)
+private val LightMuted = Color(0xFF5A6972)
+private val OnSea = Color(0xFF042B27)
+
+/**
+ * The page's colours for one appearance. The glass itself follows the same
+ * switch through [GlassTheme], so text, rims and shadows stay in one room.
+ */
+private data class Palette(
+    val dark: Boolean,
+    val page: Color,
+    val ink: Color,
+    val muted: Color,
+    val accent: Color,
+    val violet: Color,
+    val hairline: Color,
+    val chip: Color,
+)
+
+private fun palette(dark: Boolean) = if (dark) {
+    Palette(
+        dark = true,
+        page = Night,
+        ink = Color.White,
+        muted = DarkMuted,
+        accent = Sea,
+        violet = Violet,
+        hairline = Color.White.copy(alpha = 0.09f),
+        chip = Color.White.copy(alpha = 0.06f),
+    )
+} else {
+    Palette(
+        dark = false,
+        page = Paper,
+        ink = Ink,
+        muted = LightMuted,
+        accent = SeaDeep,
+        violet = VioletDeep,
+        hairline = Ink.copy(alpha = 0.10f),
+        chip = Ink.copy(alpha = 0.05f),
+    )
+}
 
 @Composable
-fun GlassShowcase() {
+fun GlassShowcase(
+    dark: Boolean,
+    onToggleDark: () -> Unit,
+) {
+    val colors = palette(dark)
     val toasts = rememberGlassToastState()
     var selectedTab by remember { mutableIntStateOf(0) }
     var notifications by remember { mutableStateOf(true) }
@@ -79,9 +128,9 @@ fun GlassShowcase() {
     GlassBackdrop(
         modifier = Modifier
             .fillMaxSize()
-            .background(Night),
+            .background(colors.page),
         backdrop = {
-            Wallpaper()
+            Wallpaper(colors)
         },
     ) {
         LazyColumn(
@@ -94,17 +143,17 @@ fun GlassShowcase() {
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             item {
-                Header()
+                Header(colors, onToggleDark)
                 Spacer(Modifier.height(34.dp))
-                Hero()
+                Hero(colors)
             }
 
             item {
-                HeroCard()
+                HeroCard(colors)
             }
 
             item {
-                SectionLabel("Buttons", "press")
+                SectionLabel("Buttons", "press", colors)
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GlassButton(
@@ -130,14 +179,14 @@ fun GlassShowcase() {
                             shadowElevation = 8.dp,
                             borderAlpha = 0.72f,
                         ),
-                        contentColor = Color(0xFF042A26),
+                        contentColor = OnSea,
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
 
             item {
-                SectionLabel("Action", "work")
+                SectionLabel("Action", "work", colors)
                 Spacer(Modifier.height(12.dp))
                 GlassActionButton(
                     text = "Publish release",
@@ -148,7 +197,7 @@ fun GlassShowcase() {
             }
 
             item {
-                SectionLabel("Tabs", "travel")
+                SectionLabel("Tabs", "travel", colors)
                 Spacer(Modifier.height(12.dp))
                 GlassTabs(
                     items = listOf("Look", "Feel", "Code"),
@@ -168,14 +217,14 @@ fun GlassShowcase() {
                             else -> "One backdrop, any number of surfaces, no extra dependencies."
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted,
+                        color = colors.muted,
                         modifier = Modifier.padding(horizontal = 4.dp),
                     )
                 }
             }
 
             item {
-                SectionLabel("Controls", "flip · tick · slide")
+                SectionLabel("Controls", "flip · tick · slide", colors)
                 Spacer(Modifier.height(12.dp))
                 GlassCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -185,23 +234,25 @@ fun GlassShowcase() {
                     ControlRow(
                         title = "Notifications",
                         caption = "Quiet, but present",
+                        colors = colors,
                     ) {
                         GlassSwitch(
                             checked = notifications,
                             onCheckedChange = { notifications = it },
                         )
                     }
-                    Rule()
+                    Rule(colors)
                     ControlRow(
                         title = "Reduce motion",
                         caption = "Hold the glass still",
+                        colors = colors,
                     ) {
                         GlassCheckbox(
                             checked = reduceMotion,
                             onCheckedChange = { reduceMotion = it },
                         )
                     }
-                    Rule()
+                    Rule(colors)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -210,26 +261,26 @@ fun GlassShowcase() {
                             Text(
                                 text = "Refraction",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White,
+                                color = colors.ink,
                             )
                             Spacer(Modifier.weight(1f))
                             Text(
                                 text = "${(volume * 100).toInt()}%",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Sea,
+                                color = colors.accent,
                             )
                         }
                         GlassSlider(
                             value = volume,
                             onValueChange = { volume = it },
-                            accent = Sea,
+                            accent = colors.accent,
                         )
                     }
                 }
             }
 
             item {
-                SectionLabel("Input", "type")
+                SectionLabel("Input", "type", colors)
                 Spacer(Modifier.height(12.dp))
                 GlassInput(
                     value = query,
@@ -238,7 +289,7 @@ fun GlassShowcase() {
                     leadingIcon = {
                         Text(
                             text = "⌕",
-                            color = Color.White.copy(alpha = 0.55f),
+                            color = colors.muted,
                             fontSize = 20.sp,
                         )
                     },
@@ -246,18 +297,18 @@ fun GlassShowcase() {
             }
 
             item {
-                SectionLabel("Slide to confirm", "drag")
+                SectionLabel("Slide to confirm", "drag", colors)
                 Spacer(Modifier.height(12.dp))
                 GlassSlideToConfirm(
                     onConfirm = { toasts.show("Confirmed. The page would turn now.") },
                     text = "Slide to turn the page",
                     confirmText = "Turning",
-                    accent = Sea,
+                    accent = colors.accent,
                 )
             }
 
             item {
-                SectionLabel("Surfaces", "rise · arrive")
+                SectionLabel("Surfaces", "rise · arrive", colors)
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GlassButton(
@@ -277,7 +328,7 @@ fun GlassShowcase() {
                 Text(
                     text = "Built with Jetpack Compose.\nLiquid Glass for Android, in one material.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.32f),
+                    color = colors.ink.copy(alpha = 0.36f),
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -297,7 +348,7 @@ fun GlassShowcase() {
             Text(
                 text = "A dialog is one more surface of the same material. It rises on a soft spring, holds the page's colour, and leaves without a trace.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = TextMuted,
+                color = colors.muted,
             )
         },
         buttons = {
@@ -312,48 +363,54 @@ fun GlassShowcase() {
                 },
                 text = "Sounds good",
                 material = GlassMaterial.Tinted,
-                contentColor = Color.White,
             )
         },
     )
 }
 
 @Composable
-private fun Header() {
+private fun Header(colors: Palette, onToggleDark: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         GlassBadge(
             text = "ANDROID · COMPOSE",
             color = Sea.copy(alpha = 0.9f),
-            contentColor = Color(0xFF042B27)
+            contentColor = OnSea,
         )
         Spacer(Modifier.weight(1f))
         Text(
             text = "v1.0",
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.38f),
+            color = colors.ink.copy(alpha = 0.38f),
             letterSpacing = 1.2.sp,
+        )
+        Spacer(Modifier.width(10.dp))
+        GlassButton(
+            onClick = onToggleDark,
+            text = if (colors.dark) "Light" else "Dark",
+            size = GlassButtonSize.Sm,
+            material = GlassMaterial.Tinted,
         )
     }
 }
 
 @Composable
-private fun Hero() {
+private fun Hero(colors: Palette) {
     Text(
         text = "Liquid\nGlass",
         style = MaterialTheme.typography.displayLarge,
-        color = Color.White,
+        color = colors.ink,
     )
     Spacer(Modifier.height(16.dp))
     Text(
         text = "A material kit for Jetpack Compose. Real refraction, soft frost, and controls that answer the finger.",
         style = MaterialTheme.typography.bodyLarge,
-        color = TextMuted,
+        color = colors.muted,
         modifier = Modifier.widthIn(max = 340.dp),
     )
 }
 
 @Composable
-private fun HeroCard() {
+private fun HeroCard(colors: Palette) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 32.dp,
@@ -361,12 +418,12 @@ private fun HeroCard() {
         contentPadding = PaddingValues(24.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlassBadge(text = "LIVE", color = Sea)
+            GlassBadge(text = "LIVE", color = Sea, contentColor = OnSea)
             Spacer(Modifier.weight(1f))
             Text(
                 text = "AGSL",
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.42f),
+                color = colors.ink.copy(alpha = 0.42f),
                 letterSpacing = 1.8.sp,
             )
         }
@@ -374,29 +431,29 @@ private fun HeroCard() {
         Text(
             text = "Light, bent.",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color.White,
+            color = colors.ink,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = "Every surface is a lens. The page behind it bends at the bevel, splits into colour at the edge, and settles into frost.",
             style = MaterialTheme.typography.bodyLarge,
-            color = TextMuted,
+            color = colors.muted,
         )
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Attribute("REFRACTION")
-            Attribute("DISPERSION")
-            Attribute("FROST")
+            Attribute("REFRACTION", colors)
+            Attribute("DISPERSION", colors)
+            Attribute("FROST", colors)
         }
     }
 }
 
 @Composable
-private fun Attribute(label: String) {
+private fun Attribute(label: String, colors: Palette) {
     Box(
         modifier = Modifier
             .background(
-                Color.White.copy(alpha = 0.06f),
+                colors.chip,
                 androidx.compose.foundation.shape.RoundedCornerShape(999.dp)
             )
             .padding(horizontal = 10.dp, vertical = 7.dp),
@@ -405,31 +462,31 @@ private fun Attribute(label: String) {
             text = label,
             fontSize = 9.sp,
             letterSpacing = 1.1.sp,
-            color = Color.White.copy(alpha = 0.62f),
+            color = colors.ink.copy(alpha = 0.62f),
         )
     }
 }
 
 @Composable
-private fun SectionLabel(title: String, verb: String) {
+private fun SectionLabel(title: String, verb: String, colors: Palette) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = title.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = Sea,
+            color = colors.accent,
         )
         Spacer(Modifier.width(10.dp))
         Box(
             modifier = Modifier
                 .height(1.dp)
                 .weight(1f)
-                .background(Color.White.copy(alpha = 0.09f)),
+                .background(colors.hairline),
         )
         Spacer(Modifier.width(10.dp))
         Text(
             text = verb,
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.28f),
+            color = colors.ink.copy(alpha = 0.28f),
         )
     }
 }
@@ -438,6 +495,7 @@ private fun SectionLabel(title: String, verb: String) {
 private fun ControlRow(
     title: String,
     caption: String,
+    colors: Palette,
     control: @Composable () -> Unit,
 ) {
     Row(
@@ -448,13 +506,13 @@ private fun ControlRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
+                color = colors.ink,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = caption,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextMuted,
+                color = colors.muted,
             )
         }
         control()
@@ -462,31 +520,41 @@ private fun ControlRow(
 }
 
 @Composable
-private fun Rule() {
+private fun Rule(colors: Palette) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 16.dp)
             .height(1.dp)
-            .background(Color.White.copy(alpha = 0.07f)),
+            .background(colors.ink.copy(alpha = if (colors.dark) 0.07f else 0.08f)),
     )
 }
 
 @Composable
-private fun Wallpaper() {
+private fun Wallpaper(colors: Palette) {
+    val dark = colors.dark
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF05070C), Color(0xFF0A1019), Color(0xFF06090F)),
+                    if (dark) {
+                        listOf(Color(0xFF05070C), Color(0xFF0A1019), Color(0xFF06090F))
+                    } else {
+                        listOf(Color(0xFFF9FBFA), Color(0xFFE9F1EE), Color(0xFFF8F3EB))
+                    },
                 ),
             ),
     ) {
         Canvas(Modifier.fillMaxSize()) {
+            val teal = if (dark) Color(0xFF0E6A63).copy(alpha = 0.55f) else Color(0xFF0E8E7F).copy(alpha = 0.20f)
+            val violet = if (dark) Color(0xFF40307A).copy(alpha = 0.62f) else Color(0xFF6A57D6).copy(alpha = 0.15f)
+            val rose = if (dark) Color(0xFF76284E).copy(alpha = 0.4f) else Color(0xFFB05276).copy(alpha = 0.11f)
+            val amber = if (dark) Color(0xFF8A5418).copy(alpha = 0.3f) else Color(0xFFC98A38).copy(alpha = 0.14f)
+
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF0E6A63).copy(alpha = 0.55f), Color.Transparent),
+                    colors = listOf(teal, Color.Transparent),
                     center = Offset(size.width * 0.92f, size.height * 0.06f),
                     radius = size.minDimension * 0.72f,
                 ),
@@ -495,7 +563,7 @@ private fun Wallpaper() {
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF40307A).copy(alpha = 0.62f), Color.Transparent),
+                    colors = listOf(violet, Color.Transparent),
                     center = Offset(size.width * 0.02f, size.height * 0.38f),
                     radius = size.minDimension * 0.7f,
                 ),
@@ -504,7 +572,7 @@ private fun Wallpaper() {
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF76284E).copy(alpha = 0.4f), Color.Transparent),
+                    colors = listOf(rose, Color.Transparent),
                     center = Offset(size.width * 0.82f, size.height * 0.62f),
                     radius = size.minDimension * 0.5f,
                 ),
@@ -513,7 +581,7 @@ private fun Wallpaper() {
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF8A5418).copy(alpha = 0.3f), Color.Transparent),
+                    colors = listOf(amber, Color.Transparent),
                     center = Offset(size.width * 0.48f, size.height * 0.95f),
                     radius = size.minDimension * 0.55f,
                 ),
@@ -522,7 +590,7 @@ private fun Wallpaper() {
             )
 
             // Fine rings, caught by the glass at different depths.
-            val ringColor = Color.White.copy(alpha = 0.075f)
+            val ringColor = colors.ink.copy(alpha = if (dark) 0.075f else 0.05f)
             repeat(5) { i ->
                 val r = size.minDimension * (0.18f + i * 0.085f)
                 drawCircle(
@@ -533,7 +601,7 @@ private fun Wallpaper() {
                 )
             }
             drawArc(
-                color = Color.White.copy(alpha = 0.055f),
+                color = colors.ink.copy(alpha = if (dark) 0.055f else 0.04f),
                 startAngle = 200f,
                 sweepAngle = 92f,
                 useCenter = false,
@@ -549,7 +617,7 @@ private fun Wallpaper() {
                 var x = 8.dp.toPx()
                 while (x < size.width) {
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.045f),
+                        color = colors.ink.copy(alpha = if (dark) 0.045f else 0.035f),
                         radius = 0.8.dp.toPx(),
                         center = Offset(x, y),
                     )
@@ -561,7 +629,7 @@ private fun Wallpaper() {
 
         Text(
             text = "LIQUID",
-            color = Color.White.copy(alpha = 0.035f),
+            color = colors.ink.copy(alpha = 0.035f),
             fontSize = 132.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 10.sp,
@@ -573,7 +641,7 @@ private fun Wallpaper() {
 
         Text(
             text = "GLASS",
-            color = Color.White.copy(alpha = 0.028f),
+            color = colors.ink.copy(alpha = 0.028f),
             fontSize = 96.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 14.sp,

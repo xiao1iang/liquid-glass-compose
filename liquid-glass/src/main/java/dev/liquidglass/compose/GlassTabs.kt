@@ -86,8 +86,11 @@ fun GlassTabs(
         animationSpec = GlassSprings.slide,
         label = "glass-tabs-width",
     )
-    val selectedText = contentColor ?: if (dark) Color.White else Color(0xFF11161C)
+    val selectedText = contentColor ?: glassInk(dark)
     val idleText = selectedText.copy(alpha = 0.58f)
+    val lensTop = if (dark) Color.White.copy(alpha = 0.17f) else Color(0xFF0B1116).copy(alpha = 0.10f)
+    val lensBottom = if (dark) Color.White.copy(alpha = 0.06f) else Color(0xFF0B1116).copy(alpha = 0.035f)
+    val lensBorder = if (dark) Color.White.copy(alpha = 0.22f) else Color(0xFF0B1116).copy(alpha = 0.14f)
 
     GlassPanel(
         modifier = modifier
@@ -117,15 +120,12 @@ fun GlassTabs(
                         .clip(RoundedCornerShape(999.dp))
                         .background(
                             Brush.verticalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = if (dark) 0.17f else 0.42f),
-                                    Color.White.copy(alpha = if (dark) 0.06f else 0.18f),
-                                ),
+                                listOf(lensTop, lensBottom),
                             ),
                         )
                         .border(
                             width = 1.dp,
-                            color = Color.White.copy(alpha = if (dark) 0.22f else 0.5f),
+                            color = lensBorder,
                             shape = RoundedCornerShape(999.dp),
                         ),
                 )

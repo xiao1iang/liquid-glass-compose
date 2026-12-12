@@ -35,6 +35,7 @@ fun GlassCheckbox(
         animationSpec = GlassSprings.settle,
         label = "glass-checkbox",
     )
+    val dark = glassIsDark()
     val interaction = remember { MutableInteractionSource() }
 
     Box(
@@ -63,7 +64,7 @@ fun GlassCheckbox(
                 light = 0.9f,
                 bevel = 10.dp,
                 shadowElevation = 3.dp,
-                borderAlpha = 0.66f,
+                borderAlpha = if (dark) 0.66f else 0.45f,
             ),
         ) {
             Canvas(
@@ -72,7 +73,7 @@ fun GlassCheckbox(
                     .padding(6.dp),
             ) {
                 val stroke = 2.2.dp.toPx()
-                val color = Color.White.copy(alpha = 0.25f + 0.75f * progress)
+                val color = glassInk(dark).copy(alpha = 0.25f + 0.75f * progress)
                 val start = Offset(size.width * 0.16f, size.height * 0.54f)
                 val middle = Offset(size.width * 0.42f, size.height * 0.78f)
                 val end = Offset(size.width * 0.84f, size.height * 0.26f)

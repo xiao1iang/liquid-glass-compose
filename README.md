@@ -63,13 +63,13 @@ dependencies {
 
 ```kotlin
 setContent {
-    GlassTheme(dark = true) {
+    GlassTheme {                               // 默认跟随系统深浅色
         GlassBackdrop(
             modifier = Modifier.fillMaxSize(),
             backdrop = { Wallpaper() },        // 会被玻璃折射的背景
         ) {
             GlassCard {
-                Text("Liquid Glass", color = Color.White)
+                Text("Liquid Glass")
             }
         }
     }
@@ -78,13 +78,30 @@ setContent {
 
 > 每个页面只需要一个 `GlassBackdrop`；只有 `backdrop` 会被录制成折射源，`content` 悬浮其上。
 
-### 3. 深色模式
+### 3. 浅色与深色模式
 
-`GlassTheme` 默认跟随系统深色模式，也可以手动指定：
+`GlassTheme` 默认跟随系统深浅色，也可以手动指定：
 
 ```kotlin
-GlassTheme(dark = true) {
+GlassTheme(dark = false) {
     App()
+}
+```
+
+玻璃是“页面上的一层材料”，浅色模式必须和整个页面一起切换，不能只改玻璃：
+
+- 页面背景用浅色（如 `#F3F6F5`），`MaterialTheme` 用 `lightColorScheme`；
+- 文字、分隔线、阴影改用深色，玻璃的 `Tinted` / `Frosted` 材质会自动变成白色磨砂；
+- 深色页面上再叠加浅色玻璃，会得到发白的“白板”，那是材质的物理结果，不是正确用法。
+
+组件内部已通过 `glassIsDark()` 同步调整文字、边框与阴影：
+
+```kotlin
+val dark = isSystemInDarkTheme()
+LiquidGlassTheme(dark = dark) {              // 你的 App 主题
+    GlassTheme(dark = dark) {                // 玻璃材质
+        GlassShowcase()
+    }
 }
 ```
 

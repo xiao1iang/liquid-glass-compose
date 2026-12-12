@@ -45,6 +45,7 @@ fun GlassSlider(
     accent: Color = Color(0xFF4ED6C4),
 ) {
     val density = LocalDensity.current
+    val dark = glassIsDark()
     val thumbSize = 30.dp
     val trackHeight = 8.dp
     val thumbPx = with(density) { thumbSize.toPx() }
@@ -90,15 +91,15 @@ fun GlassSlider(
                 .align(Alignment.CenterStart),
             cornerRadius = 999.dp,
             optics = GlassOptics(
-                tint = Color.White,
-                tintAlpha = 0.08f,
+                tint = if (dark) Color.White else Color(0xFF10161B),
+                tintAlpha = if (dark) 0.08f else 0.07f,
                 refraction = 8.dp,
                 dispersion = 0.1f,
                 saturation = 1.0f,
                 light = 0.7f,
                 bevel = 6.dp,
                 shadowElevation = 0.dp,
-                borderAlpha = 0.45f,
+                borderAlpha = if (dark) 0.45f else 0.32f,
             ),
             contentPadding = PaddingValues(0.dp),
         ) {}
@@ -133,7 +134,7 @@ fun GlassSlider(
                 cornerRadius = 999.dp,
                 optics = GlassOptics(
                     tint = Color.White,
-                    tintAlpha = 0.88f,
+                    tintAlpha = if (dark) 0.88f else 0.97f,
                     blurRadius = 1.dp,
                     refraction = 8.dp,
                     dispersion = 0.05f,
@@ -141,7 +142,7 @@ fun GlassSlider(
                     light = 1f,
                     bevel = 10.dp,
                     shadowElevation = 7.dp,
-                    borderAlpha = 0.72f,
+                    borderAlpha = if (dark) 0.72f else 0.5f,
                 ),
             ) {}
         }

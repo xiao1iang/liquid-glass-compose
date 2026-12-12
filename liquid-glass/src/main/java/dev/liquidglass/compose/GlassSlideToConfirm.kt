@@ -61,6 +61,8 @@ fun GlassSlideToConfirm(
     accent: Color = Color(0xFF4ED6C4),
 ) {
     val density = LocalDensity.current
+    val dark = glassIsDark()
+    val label = glassInk(dark)
     val trackHeight = 64.dp
     val thumbSize = 56.dp
     val inset = 4.dp
@@ -134,16 +136,16 @@ fun GlassSlideToConfirm(
             cornerRadius = 999.dp,
             material = GlassMaterial.Tinted,
             optics = GlassOptics(
-                tint = Color(0xFF12191E),
-                tintAlpha = 0.62f,
+                tint = if (dark) Color(0xFF12191E) else Color(0xFF10161B),
+                tintAlpha = if (dark) 0.62f else 0.10f,
                 blurRadius = 8.dp,
                 refraction = 18.dp,
                 dispersion = 0.25f,
                 saturation = 1.1f,
                 light = 0.9f,
                 bevel = 20.dp,
-                shadowElevation = 16.dp,
-                borderAlpha = 0.55f,
+                shadowElevation = if (dark) 16.dp else 10.dp,
+                borderAlpha = if (dark) 0.55f else 0.36f,
             ),
             contentPadding = PaddingValues(0.dp),
         ) {
@@ -171,7 +173,7 @@ fun GlassSlideToConfirm(
 
                 Text(
                     text = if (completed) confirmText else text,
-                    color = Color.White.copy(
+                    color = label.copy(
                         alpha = if (completed) 1f else (1f - progress * 1.7f).coerceIn(
                             0f, 1f
                         )

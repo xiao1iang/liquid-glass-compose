@@ -65,6 +65,8 @@ fun GlassDialog(
     }
     if (!rendered) return
 
+    val dark = glassIsDark()
+
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(
@@ -93,7 +95,7 @@ fun GlassDialog(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.38f * alpha)),
+                        .background(Color.Black.copy(alpha = (if (dark) 0.38f else 0.24f) * alpha)),
                 )
             },
         ) {
@@ -124,7 +126,7 @@ fun GlassDialog(
             ) {
                 Text(
                     text = title,
-                    color = Color.White,
+                    color = glassInk(dark),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.2).sp,

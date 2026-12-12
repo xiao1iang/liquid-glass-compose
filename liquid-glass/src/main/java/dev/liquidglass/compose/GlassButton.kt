@@ -66,7 +66,7 @@ fun GlassButton(
         animationSpec = tween(durationMillis = 110),
         label = "glass-button-glow",
     )
-    val resolvedColor = contentColor ?: glassContentColor(dark, material)
+    val resolvedColor = contentColor ?: glassContentColor(dark)
 
     Box(
         modifier = modifier
@@ -123,7 +123,7 @@ fun GlassButton(
     contentColor: Color? = null,
 ) {
     val dark = glassIsDark()
-    val color = contentColor ?: glassContentColor(dark, material)
+    val color = contentColor ?: glassContentColor(dark)
     GlassButton(
         onClick = onClick,
         modifier = modifier,
@@ -149,5 +149,4 @@ object GlassButtonDefaults {
     )
 }
 
-internal fun glassContentColor(dark: Boolean, material: GlassMaterial): Color =
-    if (!dark && material != GlassMaterial.Clear) Color(0xFF11161B) else Color.White
+internal fun glassContentColor(dark: Boolean): Color = glassInk(dark)
