@@ -35,10 +35,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.gestures.detectTapGestures
+import kotlinx.coroutines.delay
 
 /**
  * The kit's rise: a dialog that comes up from 92% on a soft spring behind a
- * light scrim. The card is tinted glass with the kit's 28 dp corners.
+ * light scrim. The card is tinted glass with the kit's 28 dp corners. Opening
+ * rises and fades in; closing fades and settles out along the same path before
+ * the surface is removed, so it never blinks away.
  */
 @Composable
 fun GlassDialog(
@@ -49,7 +52,17 @@ fun GlassDialog(
     content: @Composable ColumnScope.() -> Unit,
     buttons: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    if (!visible) return
+    // Stay composed while the exit animation plays, then unmount.
+    var rendered by remember { mutableStateOf(visible) }
+    LaunchedEffect(visible) {
+        if (visible) {
+            rendered = true
+        } else {
+            delay(260)
+            rendered = false
+        }
+    }
+    if (!rendered) return
 
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -60,7 +73,7 @@ fun GlassDialog(
         ),
     ) {
         var shown by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) { shown = true }
+        LaunchedEffect(visible) { shown = visible }
         val scale by animateFloatAsState(
             targetValue = if (shown) 1f else 0.92f,
             animationSpec = GlassSprings.rise,

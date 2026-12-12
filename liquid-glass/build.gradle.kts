@@ -31,4 +31,6 @@ dependencies {
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.animation)
     api(libs.androidx.compose.material3)
+
+    testImplementation("junit:junit:4.13.2")
 }

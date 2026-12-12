@@ -1,6 +1,6 @@
 package dev.liquidglass.compose
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -14,11 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -64,9 +66,28 @@ fun GlassSlideToConfirm(
     val thumbPx = with(density) { thumbSize.toPx() }
     val insetPx = with(density) { inset.toPx() }
     var widthPx by remember { mutableIntStateOf(0) }
-    val progress = remember { Animatable(0f) }
+    var progress by remember { mutableFloatStateOf(0f) }
+    var settleJob by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
     var completed by remember { mutableStateOf(false) }
+
+    fun returnToStart() {
+        settleJob?.cancel()
+        settleJob = scope.launch {
+            animate(progress, 0f, animationSpec = GlassSprings.slide) { value, _ -> progress = value }
+        }
+    }
+
+    suspend fun runConfirm() {
+        if (completed) return
+        settleJob?.cancel()
+        completed = true
+        animate(progress, 1f, animationSpec = GlassSprings.slide) { value, _ -> progress = value }
+        onConfirm()
+        delay(1100)
+        animate(progress, 0f, animationSpec = GlassSprings.slide) { value, _ -> progress = value }
+        completed = false
+    }
 
     Box(
         modifier = modifier
@@ -76,10 +97,7 @@ fun GlassSlideToConfirm(
             .semantics {
                 customActions = listOf(
                     CustomAccessibilityAction(label = "Confirm") {
-                        if (!completed) {
-                            completed = true
-                            onConfirm()
-                        }
+                        scope.launch { runConfirm() }
                         true
                     },
                 )
@@ -90,33 +108,20 @@ fun GlassSlideToConfirm(
                 var accumulated = 0f
                 detectHorizontalDragGestures(
                     onDragStart = {
-                        start = progress.value
+                        start = progress
                         accumulated = 0f
                     },
                     onHorizontalDrag = { change, dragAmount ->
                         change.consume()
                         accumulated += dragAmount
                         val travel = (widthPx - thumbPx - insetPx * 2f).coerceAtLeast(1f)
-                        scope.launch {
-                            progress.snapTo((start + accumulated / travel).coerceIn(0f, 1f))
-                        }
+                        progress = (start + accumulated / travel).coerceIn(0f, 1f)
                     },
                     onDragEnd = {
-                        scope.launch {
-                            if (progress.value >= 0.9f) {
-                                progress.animateTo(1f, GlassSprings.slide)
-                                onConfirm()
-                                completed = true
-                                delay(1100)
-                                progress.animateTo(0f, GlassSprings.slide)
-                                completed = false
-                            } else {
-                                progress.animateTo(0f, GlassSprings.slide)
-                            }
-                        }
+                        if (progress >= 0.9f) scope.launch { runConfirm() } else returnToStart()
                     },
                     onDragCancel = {
-                        scope.launch { progress.animateTo(0f, GlassSprings.slide) }
+                        returnToStart()
                     },
                 )
             },
@@ -144,7 +149,7 @@ fun GlassSlideToConfirm(
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .fillMaxWidth(progress.value)
+                        .fillMaxWidth(progress)
                         .clip(RoundedCornerShape(999.dp))
                         .then(Modifier),
                 ) {
@@ -163,7 +168,7 @@ fun GlassSlideToConfirm(
 
                 Text(
                     text = if (completed) confirmText else text,
-                    color = Color.White.copy(alpha = if (completed) 1f else (1f - progress.value * 1.7f).coerceIn(0f, 1f)),
+                    color = Color.White.copy(alpha = if (completed) 1f else (1f - progress * 1.7f).coerceIn(0f, 1f)),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.2.sp,
@@ -175,7 +180,7 @@ fun GlassSlideToConfirm(
                     modifier = Modifier
                         .offset {
                             IntOffset(
-                                x = (insetPx + progress.value * (widthPx - thumbPx - insetPx * 2f)).roundToInt(),
+                                x = (insetPx + progress * (widthPx - thumbPx - insetPx * 2f)).roundToInt(),
                                 y = insetPx.roundToInt(),
                             )
                         }

@@ -58,8 +58,8 @@ fun GlassActionButton(
     GlassButton(
         onClick = {
             if (state == ActionState.Idle) {
+                state = ActionState.Working
                 scope.launch {
-                    state = ActionState.Working
                     try {
                         onClick()
                         state = ActionState.Success

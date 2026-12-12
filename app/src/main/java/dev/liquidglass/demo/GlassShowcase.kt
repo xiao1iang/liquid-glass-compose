@@ -154,7 +154,7 @@ fun GlassShowcase() {
                 Spacer(Modifier.height(14.dp))
                 Crossfade(
                     targetState = selectedTab,
-                    animationSpec = tween(220),
+                    animationSpec = tween(if (reduceMotion) 0 else 220),
                     label = "tab-copy",
                 ) { tab ->
                     Text(

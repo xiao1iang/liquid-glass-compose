@@ -1,9 +1,8 @@
 package dev.liquidglass.compose
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,8 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -22,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -36,19 +40,26 @@ fun GlassSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val dark = glassIsDark()
     val density = LocalDensity.current
     val trackWidth = 52.dp
     val trackHeight = 32.dp
     val knobSize = 26.dp
     val inset = 3.dp
     val travelPx = with(density) { (trackWidth - knobSize - inset * 2).toPx() }
-    val progress = remember { Animatable(if (checked) 1f else 0f) }
+    var progress by remember { mutableFloatStateOf(if (checked) 1f else 0f) }
+    var settleJob by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
     val interaction = remember { MutableInteractionSource() }
 
+    fun settleTo(target: Float) {
+        settleJob?.cancel()
+        settleJob = scope.launch {
+            animate(progress, target, animationSpec = GlassSprings.flip) { value, _ -> progress = value }
+        }
+    }
+
     LaunchedEffect(checked) {
-        progress.animateTo(if (checked) 1f else 0f, GlassSprings.flip)
+        settleTo(if (checked) 1f else 0f)
     }
 
     Box(
@@ -68,27 +79,21 @@ fun GlassSwitch(
                 var accumulated = 0f
                 detectHorizontalDragGestures(
                     onDragStart = {
-                        start = progress.value
+                        start = progress
                         accumulated = 0f
                     },
                     onHorizontalDrag = { change, dragAmount ->
                         change.consume()
                         accumulated += dragAmount
-                        scope.launch {
-                            progress.snapTo((start + accumulated / travelPx).coerceIn(0f, 1f))
-                        }
+                        progress = (start + accumulated / travelPx).coerceIn(0f, 1f)
                     },
                     onDragEnd = {
-                        val target = progress.value > 0.5f
+                        val target = progress > 0.5f
                         onCheckedChange(target)
-                        scope.launch {
-                            progress.animateTo(if (target) 1f else 0f, GlassSprings.flip)
-                        }
+                        settleTo(if (target) 1f else 0f)
                     },
                     onDragCancel = {
-                        scope.launch {
-                            progress.animateTo(if (checked) 1f else 0f, GlassSprings.flip)
-                        }
+                        settleTo(if (checked) 1f else 0f)
                     },
                 )
             },
@@ -115,7 +120,7 @@ fun GlassSwitch(
                     modifier = Modifier
                         .offset {
                             IntOffset(
-                                x = (progress.value * travelPx).roundToInt(),
+                                x = (progress * travelPx).roundToInt(),
                                 y = with(density) { inset.roundToPx() },
                             )
                         }
@@ -126,7 +131,7 @@ fun GlassSwitch(
                         modifier = Modifier.fillMaxSize(),
                         cornerRadius = 999.dp,
                         optics = GlassOptics(
-                            tint = if (dark) Color.White else Color.White,
+                            tint = Color.White,
                             tintAlpha = 0.82f,
                             blurRadius = 1.dp,
                             refraction = 6.dp,
