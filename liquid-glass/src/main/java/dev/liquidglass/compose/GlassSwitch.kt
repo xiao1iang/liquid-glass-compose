@@ -54,7 +54,9 @@ fun GlassSwitch(
     fun settleTo(target: Float) {
         settleJob?.cancel()
         settleJob = scope.launch {
-            animate(progress, target, animationSpec = GlassSprings.flip) { value, _ -> progress = value }
+            animate(progress, target, animationSpec = GlassSprings.flip) { value, _ ->
+                progress = value
+            }
         }
     }
 

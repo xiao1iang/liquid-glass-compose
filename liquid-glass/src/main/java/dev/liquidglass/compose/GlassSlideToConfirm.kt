@@ -44,6 +44,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The kit's drag: a wide glass track holding a glass thumb. Pull it across;
@@ -74,7 +75,9 @@ fun GlassSlideToConfirm(
     fun returnToStart() {
         settleJob?.cancel()
         settleJob = scope.launch {
-            animate(progress, 0f, animationSpec = GlassSprings.slide) { value, _ -> progress = value }
+            animate(progress, 0f, animationSpec = GlassSprings.slide) { value, _ ->
+                progress = value
+            }
         }
     }
 
@@ -84,7 +87,7 @@ fun GlassSlideToConfirm(
         completed = true
         animate(progress, 1f, animationSpec = GlassSprings.slide) { value, _ -> progress = value }
         onConfirm()
-        delay(1100)
+        delay(1100.milliseconds)
         animate(progress, 0f, animationSpec = GlassSprings.slide) { value, _ -> progress = value }
         completed = false
     }
@@ -168,7 +171,11 @@ fun GlassSlideToConfirm(
 
                 Text(
                     text = if (completed) confirmText else text,
-                    color = Color.White.copy(alpha = if (completed) 1f else (1f - progress * 1.7f).coerceIn(0f, 1f)),
+                    color = Color.White.copy(
+                        alpha = if (completed) 1f else (1f - progress * 1.7f).coerceIn(
+                            0f, 1f
+                        )
+                    ),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.2.sp,

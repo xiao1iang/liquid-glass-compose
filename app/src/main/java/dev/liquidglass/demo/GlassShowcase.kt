@@ -80,13 +80,17 @@ fun GlassShowcase() {
         modifier = Modifier
             .fillMaxSize()
             .background(Night),
-        backdrop = { Wallpaper() },
+        backdrop = {
+            Wallpaper()
+        },
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding(),
-            contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 120.dp),
+            contentPadding = PaddingValues(
+                start = 22.dp, end = 22.dp, top = 14.dp, bottom = 120.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             item {
@@ -317,7 +321,11 @@ fun GlassShowcase() {
 @Composable
 private fun Header() {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        GlassBadge(text = "ANDROID · COMPOSE", color = Sea.copy(alpha = 0.9f), contentColor = Color(0xFF042B27))
+        GlassBadge(
+            text = "ANDROID · COMPOSE",
+            color = Sea.copy(alpha = 0.9f),
+            contentColor = Color(0xFF042B27)
+        )
         Spacer(Modifier.weight(1f))
         Text(
             text = "v1.0",
@@ -387,7 +395,10 @@ private fun HeroCard() {
 private fun Attribute(label: String) {
     Box(
         modifier = Modifier
-            .background(Color.White.copy(alpha = 0.06f), androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+            .background(
+                Color.White.copy(alpha = 0.06f),
+                androidx.compose.foundation.shape.RoundedCornerShape(999.dp)
+            )
             .padding(horizontal = 10.dp, vertical = 7.dp),
     ) {
         Text(

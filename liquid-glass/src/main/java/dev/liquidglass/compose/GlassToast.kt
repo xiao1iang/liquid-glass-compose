@@ -22,11 +22,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /** One toast in a [GlassToastState]. */
 data class GlassToastData(
@@ -45,21 +46,21 @@ data class GlassToastData(
 /** The queue behind [GlassToaster]. Create it with [rememberGlassToastState]. */
 @Stable
 class GlassToastState {
-    private val items = mutableStateListOf<GlassToastData>()
     private var nextId = 0L
 
-    internal val toasts: List<GlassToastData> get() = items
+    internal val toasts: List<GlassToastData>
+        field = mutableStateListOf<GlassToastData>()
 
     fun show(message: String, durationMillis: Long = 2800L) {
-        items.add(GlassToastData(nextId++, message, durationMillis))
+        toasts.add(GlassToastData(nextId++, message, durationMillis))
     }
 
     fun dismissAll() {
-        items.clear()
+        toasts.clear()
     }
 
     internal fun remove(id: Long) {
-        items.removeAll { it.id == id }
+        toasts.removeAll { it.id == id }
     }
 }
 
@@ -100,9 +101,9 @@ private fun ToastItem(state: GlassToastState, toast: GlassToastData) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(toast.id) {
         visible = true
-        delay(toast.durationMillis)
+        delay(toast.durationMillis.milliseconds)
         visible = false
-        delay(260)
+        delay(260.milliseconds)
         state.remove(toast.id)
     }
 

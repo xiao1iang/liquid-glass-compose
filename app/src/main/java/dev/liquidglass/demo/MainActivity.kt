@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             LiquidGlassTheme {
-                GlassTheme(dark = true) {
+                GlassTheme(dark = false) {
                     GlassShowcase()
                 }
             }

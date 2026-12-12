@@ -3,9 +3,7 @@ package dev.liquidglass.compose
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +14,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,7 +36,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.toSize
 import kotlin.math.roundToInt
 
 /** Sizes of [GlassTabs]. */
@@ -76,7 +74,10 @@ fun GlassTabs(
         0f
     }
     val lensLeft by animateFloatAsState(
-        targetValue = padPx + selectedIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0)) * itemWidthPx,
+        targetValue = padPx + selectedIndex.coerceIn(
+            0,
+            (items.size - 1).coerceAtLeast(0)
+        ) * itemWidthPx,
         animationSpec = GlassSprings.slide,
         label = "glass-tabs-left",
     )
@@ -130,7 +131,9 @@ fun GlassTabs(
                 )
             }
 
-            Row(Modifier.fillMaxWidth().fillMaxHeight()) {
+            Row(Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()) {
                 items.forEachIndexed { index, label ->
                     val selected = index == selectedIndex
                     val interaction = remember { MutableInteractionSource() }

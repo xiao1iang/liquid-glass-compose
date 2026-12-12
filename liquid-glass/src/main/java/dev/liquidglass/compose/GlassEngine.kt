@@ -1,12 +1,10 @@
 package dev.liquidglass.compose
 
-import android.graphics.RenderEffect
 import android.annotation.SuppressLint
+import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
-import androidx.annotation.RequiresApi
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -31,7 +29,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RenderEffect as ComposeRenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -44,10 +41,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.RenderEffect as ComposeRenderEffect
 
 /**
  * The material presets of the kit.
@@ -289,7 +286,10 @@ fun GlassPanel(
 
                 if (backdropLayer != null && w > 0f && h > 0f) {
                     layer.record(
-                        size = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)),
+                        size = IntSize(
+                            w.roundToInt().coerceAtLeast(1),
+                            h.roundToInt().coerceAtLeast(1)
+                        ),
                     ) {
                         translate(-backdropOrigin.x, -backdropOrigin.y) {
                             drawLayer(backdropLayer)
@@ -297,7 +297,14 @@ fun GlassPanel(
                     }
 
                     if (runtimeShader != null) {
-                        val key = GlassEffectKey(w, h, cornerPx, value, density.density, density.fontScale)
+                        val key = GlassEffectKey(
+                            w,
+                            h,
+                            cornerPx,
+                            value,
+                            density.density,
+                            density.fontScale
+                        )
                         if (effectCache.key != key || effectCache.effect == null) {
                             runtimeShader.setFloatUniform("uSize", w, h)
                             runtimeShader.setFloatUniform("uRadius", cornerPx)
@@ -308,12 +315,18 @@ fun GlassPanel(
                                 value.tint.blue,
                                 value.tintAlpha,
                             )
-                            runtimeShader.setFloatUniform("uBlur", with(density) { value.blurRadius.toPx() })
-                            runtimeShader.setFloatUniform("uRefraction", with(density) { value.refraction.toPx() })
+                            runtimeShader.setFloatUniform(
+                                "uBlur",
+                                with(density) { value.blurRadius.toPx() })
+                            runtimeShader.setFloatUniform(
+                                "uRefraction",
+                                with(density) { value.refraction.toPx() })
                             runtimeShader.setFloatUniform("uDispersion", value.dispersion)
                             runtimeShader.setFloatUniform("uSaturation", value.saturation)
                             runtimeShader.setFloatUniform("uLight", value.light)
-                            runtimeShader.setFloatUniform("uBevel", with(density) { value.bevel.toPx() })
+                            runtimeShader.setFloatUniform(
+                                "uBevel",
+                                with(density) { value.bevel.toPx() })
                             effectCache.effect = runCatching {
                                 RenderEffect.createRuntimeShaderEffect(runtimeShader, "content")
                                     .asComposeRenderEffect()

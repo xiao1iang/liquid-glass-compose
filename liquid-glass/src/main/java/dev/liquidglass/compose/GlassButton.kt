@@ -2,6 +2,7 @@ package dev.liquidglass.compose
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -10,10 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -37,9 +34,7 @@ enum class GlassButtonSize(
     val horizontalPadding: Dp,
     val fontSize: TextUnit,
 ) {
-    Sm(36.dp, 16.dp, 13.sp),
-    Md(44.dp, 20.dp, 14.sp),
-    Lg(52.dp, 24.dp, 15.sp),
+    Sm(36.dp, 16.dp, 13.sp), Md(44.dp, 20.dp, 14.sp), Lg(52.dp, 24.dp, 15.sp),
 }
 
 /**

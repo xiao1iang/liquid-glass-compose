@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private enum class ActionState { Idle, Working, Success }
 
@@ -63,7 +64,7 @@ fun GlassActionButton(
                     try {
                         onClick()
                         state = ActionState.Success
-                        delay(1500)
+                        delay(1500.milliseconds)
                     } catch (c: CancellationException) {
                         throw c
                     } catch (_: Exception) {
@@ -96,7 +97,9 @@ fun GlassActionButton(
         },
         contentColor = if (success) Color(0xFF042A26) else Color.White,
     ) {
-        Crossfade(targetState = state, animationSpec = tween(160), label = "action-label") { current ->
+        Crossfade(
+            targetState = state, animationSpec = tween(160), label = "action-label"
+        ) { current ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 when (current) {
                     ActionState.Working -> {
@@ -145,7 +148,11 @@ private fun Spinner(color: Color) {
         ),
         label = "action-spinner-angle",
     )
-    Canvas(Modifier.size(16.dp).rotate(angle)) {
+    Canvas(
+        Modifier
+            .size(16.dp)
+            .rotate(angle)
+    ) {
         drawArc(
             color = color,
             startAngle = -90f,
